@@ -15,10 +15,7 @@ const SIGNALING_URL = process.env.EXPO_PUBLIC_SIGNALING_URL ?? 'ws://localhost:5
 // This package ships native bindings and must never be evaluated by Expo Web.
 const nativeWebRtc: any = Platform.OS === 'web' ? null : require('react-native-webrtc');
 
-export default function VideoCallScreen({ route, navigation }: Props) {
-  if (!nativeWebRtc) {
-    return <View style={[styles.screen, styles.webNotice]}><Text style={styles.title}>Video calls require the mobile app</Text><Text style={styles.caption}>Open this consultation in an iOS or Android Expo development build. Web preview does not include native WebRTC.</Text><TouchableOpacity style={styles.button} onPress={() => navigation.goBack()}><Text>Back</Text></TouchableOpacity></View>;
-  }
+function NativeVideoCallScreen({ route, navigation }: Props) {
   const { RTCView, RTCPeerConnection, mediaDevices } = nativeWebRtc;
   const { consultationId } = route.params;
   const peer = useRef<any>(null); const signaling = useRef<AuthenticatedSignalingSession | null>(null); const local = useRef<any>(null);
@@ -170,4 +167,20 @@ export default function VideoCallScreen({ route, navigation }: Props) {
     <View style={styles.controls}><TouchableOpacity style={styles.button} onPress={toggleMute}><Text>{muted ? 'Unmute' : 'Mute'}</Text></TouchableOpacity><TouchableOpacity style={styles.button} onPress={toggleCamera}><Text>{cameraOff ? 'Camera on' : 'Camera off'}</Text></TouchableOpacity><TouchableOpacity style={styles.button} onPress={switchCamera}><Text>Flip</Text></TouchableOpacity><TouchableOpacity style={[styles.button, styles.end]} onPress={end}><Text style={{ color: 'white' }}>End</Text></TouchableOpacity></View>
   </View>;
 }
+
+export default function VideoCallScreen(props: Props) {
+  if (!nativeWebRtc) {
+    return (
+      <View style={[styles.screen, styles.webNotice]}>
+        <Text style={styles.title}>Video calls require a mobile development build</Text>
+        <Text style={styles.caption}>Native WebRTC is unavailable in Expo Web preview.</Text>
+        <TouchableOpacity style={styles.button} onPress={() => props.navigation.goBack()}>
+          <Text>Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  return <NativeVideoCallScreen {...props} />;
+}
+
 const styles = StyleSheet.create({ screen:{flex:1,backgroundColor:'#111'}, webNotice:{alignItems:'center',justifyContent:'center',padding:32,gap:18}, remote:{...StyleSheet.absoluteFill}, placeholder:{alignItems:'center',justifyContent:'center',padding:32}, title:{color:'white',fontSize:20,fontWeight:'700',textAlign:'center'}, caption:{color:'#cbd5e1',marginTop:10,textAlign:'center'}, local:{position:'absolute',right:16,top:72,width:110,height:160,borderRadius:12,overflow:'hidden',backgroundColor:'#334155'}, top:{position:'absolute',top:24,left:0,right:0,alignItems:'center'}, status:{color:'white',backgroundColor:'#0009',paddingHorizontal:12,paddingVertical:7,borderRadius:16,textTransform:'capitalize'}, controls:{position:'absolute',bottom:36,left:12,right:12,flexDirection:'row',justifyContent:'space-around'}, button:{backgroundColor:'white',borderRadius:24,paddingHorizontal:13,paddingVertical:12}, end:{backgroundColor:'#dc2626'} });

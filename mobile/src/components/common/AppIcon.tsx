@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, StyleProp, ViewStyle, Text } from 'react-native';
+import { View, StyleProp, ViewStyle, Text } from 'react-native';
 import { colors } from '../../theme';
 
 export type IconName =

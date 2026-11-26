@@ -18,6 +18,7 @@ import PatientAppointmentsScreen from '../screens/patient/PatientAppointmentsScr
 import PatientConsultationScreen from '../screens/patient/PatientConsultationScreen';
 import VideoCallScreen from '../screens/consultation/VideoCallScreen';
 import PatientProfileScreen from '../screens/patient/PatientProfileScreen';
+import PatientPrescriptionsScreen from '../screens/patient/PatientPrescriptionsScreen';
 import NotificationsScreen from '../screens/notifications/NotificationsScreen';
 import { useAppSelector } from '../store/hooks';
 import { useEffect } from 'react';
@@ -103,6 +104,14 @@ export default function PatientNavigator() {
         options={{
           tabBarLabel: 'Appointments',
           tabBarIcon: ({ color }) => <AppIcon name="calendar" color={color} size={20} />,
+        }}
+      />
+      <Tab.Screen
+        name="Prescriptions"
+        component={PatientPrescriptionsScreen}
+        options={{
+          tabBarLabel: 'Prescriptions',
+          tabBarIcon: ({ color }) => <AppIcon name="medical" color={color} size={20} />,
         }}
       />
       <Tab.Screen

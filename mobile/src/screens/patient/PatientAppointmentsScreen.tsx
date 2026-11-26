@@ -28,9 +28,11 @@ import {
   loadPatientAppointments,
   cancelAppointment,
   clearActionError,
+  rescheduleAppointment,
 } from '../../store/slices/appointmentSlice';
 import { Appointment, AppointmentStatus } from '../../types/appointment';
-import { formatFee, formatTime } from '../../types/doctor';
+import { formatFee, formatTime, Slot } from '../../types/doctor';
+import { loadDoctorSlots } from '../../store/slices/doctorSlice';
 
 type Props = NativeStackScreenProps<PatientAppointmentStackParamList, 'AppointmentList'>;
 
@@ -44,6 +46,14 @@ function formatDateTime(date: string, startTime: string, endTime: string): strin
     month: 'short',
   });
   return `${dateStr} · ${formatTime(startTime)} – ${formatTime(endTime)}`;
+}
+
+function formatSlotDate(date: string): string {
+  return new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 function isUpcoming(date: string, startTime: string): boolean {
@@ -82,6 +92,10 @@ export default function PatientAppointmentsScreen({ navigation }: Props) {
   const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [rescheduleTarget, setRescheduleTarget] = useState<Appointment | null>(null);
+  const [replacementSlots, setReplacementSlots] = useState<Slot[]>([]);
+  const [isLoadingReplacementSlots, setIsLoadingReplacementSlots] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     dispatch(loadPatientAppointments('all'));
@@ -115,6 +129,45 @@ export default function PatientAppointmentsScreen({ navigation }: Props) {
       setCancelTarget(null);
       setFeedbackMsg('Your appointment has been cancelled and the slot freed.');
       setTimeout(() => setFeedbackMsg(null), 3500);
+    }
+  };
+
+  const handleReschedulePress = async (appointment: Appointment) => {
+    setRescheduleTarget(appointment);
+    setReplacementSlots([]);
+    setRescheduleError(null);
+    setIsLoadingReplacementSlots(true);
+    const from = new Date();
+    const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 30);
+    const toDate = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    try {
+      const slots = await dispatch(loadDoctorSlots({
+        doctorId: appointment.doctorId,
+        fromDate: toDate(from),
+        toDate: toDate(to),
+      })).unwrap();
+      setReplacementSlots(slots.filter((slot) => slot.status === 'available'));
+    } catch (loadError) {
+      setRescheduleError(typeof loadError === 'string' ? loadError : 'Unable to load replacement times.');
+    } finally {
+      setIsLoadingReplacementSlots(false);
+    }
+  };
+
+  const handleReschedule = async (slot: Slot) => {
+    if (!rescheduleTarget) return;
+    try {
+      await dispatch(rescheduleAppointment({
+        appointmentId: rescheduleTarget.id,
+        new_slot_id: slot.id,
+      })).unwrap();
+      setRescheduleTarget(null);
+      setFeedbackMsg('Your appointment has been rescheduled and is pending doctor confirmation.');
+      setTimeout(() => setFeedbackMsg(null), 3500);
+      load();
+    } catch (actionError) {
+      setRescheduleError(typeof actionError === 'string' ? actionError : 'Unable to reschedule this appointment.');
     }
   };
 
@@ -248,13 +301,23 @@ export default function PatientAppointmentsScreen({ navigation }: Props) {
                   {(canCancel || appt.status === 'completed' || appt.status === 'in_progress') && (
                     <View style={styles.actionRow}>
                       {canCancel && (
-                        <Button
-                          title="Cancel"
-                          onPress={() => handleCancelPress(appt)}
-                          variant="outline"
-                          size="sm"
-                          style={styles.actionBtn}
-                        />
+                        <>
+                          <Button
+                            title="Reschedule"
+                            onPress={() => void handleReschedulePress(appt)}
+                            variant="outline"
+                            size="sm"
+                            style={styles.actionBtn}
+                            disabled={isActioning}
+                          />
+                          <Button
+                            title="Cancel"
+                            onPress={() => handleCancelPress(appt)}
+                            variant="outline"
+                            size="sm"
+                            style={styles.actionBtn}
+                          />
+                        </>
                       )}
                       {(appt.status === 'completed' || appt.status === 'in_progress') && (
                         <Button
@@ -327,6 +390,55 @@ export default function PatientAppointmentsScreen({ navigation }: Props) {
                 disabled={isActioning}
               />
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={rescheduleTarget !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setRescheduleTarget(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Choose a new appointment time</Text>
+            <Text style={styles.modalSubtitle}>
+              Select an available time with {rescheduleTarget?.doctorFullName}.
+            </Text>
+            {isLoadingReplacementSlots ? (
+              <LoadingIndicator message="Finding available times…" />
+            ) : rescheduleError ? (
+              <ErrorView message={rescheduleError} onRetry={() => rescheduleTarget && void handleReschedulePress(rescheduleTarget)} />
+            ) : replacementSlots.length === 0 ? (
+              <EmptyState title="No replacement times available" message="Try again later or contact the clinic for help." icon="calendar" />
+            ) : (
+              <ScrollView style={styles.replacementSlotList} keyboardShouldPersistTaps="handled">
+                {replacementSlots.map((slot) => (
+                  <TouchableOpacity
+                    key={slot.id}
+                    style={styles.replacementSlot}
+                    onPress={() => void handleReschedule(slot)}
+                    disabled={isActioning}
+                    accessibilityRole="button"
+                  >
+                    <AppIcon name="calendar" size={16} color={colors.primary} />
+                    <Text style={styles.replacementSlotText}>
+                      {formatSlotDate(slot.date)} · {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+            <Button
+              title="Close"
+              onPress={() => setRescheduleTarget(null)}
+              variant="outline"
+              size="md"
+              disabled={isActioning}
+              style={styles.modalCloseButton}
+            />
           </View>
         </View>
       </Modal>
@@ -437,6 +549,27 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
     lineHeight: 20,
     marginBottom: spacing.lg,
+  },
+  replacementSlotList: {
+    maxHeight: 320,
+    marginBottom: spacing.md,
+  },
+  replacementSlot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    backgroundColor: colors.background,
+    borderRadius: spacing.borderRadius.sm,
+    marginBottom: spacing.sm,
+  },
+  replacementSlotText: {
+    color: colors.text.primary,
+    fontSize: typography.sizes.sm,
+    flex: 1,
+  },
+  modalCloseButton: {
+    marginTop: spacing.sm,
   },
   reasonLabel: {
     fontSize: typography.sizes.sm,

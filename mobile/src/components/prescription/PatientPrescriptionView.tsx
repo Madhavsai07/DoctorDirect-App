@@ -4,13 +4,14 @@
  * Displays official finalized medical prescription for a patient.
  * Strictly read-only, shows doctor credentials, diagnosis, medicines, and advice.
  */
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, spacing, typography } from '../../theme';
-import { Card, Badge, AppIcon, LoadingIndicator } from '../common';
+import { Card, Badge, AppIcon, LoadingIndicator, Button, ErrorView } from '../common';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { loadPrescriptionByConsultation } from '../../store/slices/prescriptionSlice';
 import type { Prescription } from '../../types/prescription';
+import { exportPrescriptionPdf } from '../../services/prescription/exportPrescriptionPdf';
 
 interface Props {
   consultationId?: string;
@@ -23,6 +24,8 @@ export default function PatientPrescriptionView({
 }: Props) {
   const dispatch = useAppDispatch();
   const { activePrescription, isLoading } = useAppSelector((s) => s.prescription);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     if (consultationId && !propPrescription) {
@@ -154,7 +157,7 @@ export default function PatientPrescriptionView({
       {/* General Advice */}
       {prescription.generalAdvice ? (
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>DOCTOR'S ADVICE & INSTRUCTIONS</Text>
+          <Text style={styles.sectionLabel}>DOCTOR&apos;S ADVICE &amp; INSTRUCTIONS</Text>
           <Text style={styles.adviceValue}>{prescription.generalAdvice}</Text>
         </View>
       ) : null}
@@ -170,6 +173,23 @@ export default function PatientPrescriptionView({
               : new Date(prescription.updatedAt).toLocaleDateString()}
           </Text>
         </View>
+        {exportError ? <ErrorView message={exportError} /> : null}
+        <Button
+          title={isExporting ? 'Preparing PDF…' : 'Download / Share PDF'}
+          onPress={async () => {
+            setIsExporting(true);
+            setExportError(null);
+            try {
+              await exportPrescriptionPdf(prescription);
+            } catch (error) {
+              setExportError(error instanceof Error ? error.message : 'Unable to export this prescription.');
+            } finally {
+              setIsExporting(false);
+            }
+          }}
+          disabled={isExporting}
+          style={styles.downloadButton}
+        />
       </View>
     </Card>
   );
@@ -181,6 +201,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  downloadButton: {
+    marginTop: spacing.md,
   },
   loadingContainer: {
     padding: spacing.xl,

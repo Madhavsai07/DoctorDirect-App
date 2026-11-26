@@ -43,14 +43,6 @@ function formatDate(date: string): string {
   return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
-function isToday(date: string): boolean {
-  return date === new Date().toISOString().split('T')[0];
-}
-
-function isUpcoming(date: string, startTime: string): boolean {
-  return new Date(`${date}T${startTime}`) >= new Date();
-}
-
 type StatusVariant = 'success' | 'info' | 'warning' | 'neutral' | 'error';
 
 function statusBadge(status: AppointmentStatus): { label: string; variant: StatusVariant } {
@@ -69,14 +61,14 @@ function statusBadge(status: AppointmentStatus): { label: string; variant: Statu
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-type TabKey = 'today' | 'upcoming' | 'past';
+type TabKey = 'all' | 'active' | 'cancelled' | 'history';
 
 export default function DoctorAppointmentsScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
   const { doctorAppointments, isLoadingDoctor, isActioning, actionError, error } =
     useAppSelector((s) => s.appointment);
 
-  const [activeTab, setActiveTab] = useState<TabKey>('today');
+  const [activeTab, setActiveTab] = useState<TabKey>('all');
   const [actioningId, setActioningId] = useState<string | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
 
@@ -95,20 +87,21 @@ export default function DoctorAppointmentsScreen({ navigation }: Props) {
   }, [load]));
 
   // Partition
-  const todayAppts = doctorAppointments.filter(
-    (a) => isToday(a.date) && !['cancelled', 'expired'].includes(a.status)
+  const activeAppointments = doctorAppointments.filter((a) =>
+    ['booked', 'confirmed', 'in_progress'].includes(a.status)
   );
-  const upcomingAppts = doctorAppointments.filter(
-    (a) => !isToday(a.date) && isUpcoming(a.date, a.startTime) && !['cancelled', 'expired'].includes(a.status)
+  const cancelledAppointments = doctorAppointments.filter((a) =>
+    ['cancelled', 'expired'].includes(a.status)
   );
-  const pastAppts = doctorAppointments.filter(
-    (a) => !isUpcoming(a.date, a.startTime) || a.status === 'cancelled' || a.status === 'expired' || a.status === 'completed'
+  const historyAppointments = doctorAppointments.filter((a) =>
+    !['booked', 'confirmed', 'in_progress', 'cancelled', 'expired'].includes(a.status)
   );
 
   const displayed: Appointment[] =
-    activeTab === 'today' ? todayAppts :
-    activeTab === 'upcoming' ? upcomingAppts :
-    pastAppts;
+    activeTab === 'all' ? doctorAppointments :
+    activeTab === 'active' ? activeAppointments :
+    activeTab === 'cancelled' ? cancelledAppointments :
+    historyAppointments;
 
   const handleConfirm = async (appt: Appointment) => {
     setActioningId(appt.id);
@@ -200,15 +193,12 @@ export default function DoctorAppointmentsScreen({ navigation }: Props) {
 
         {/* Tab Bar */}
         <View style={styles.tabBar}>
-          {(['today', 'upcoming', 'past'] as TabKey[]).map((tab) => {
-            const count =
-              tab === 'today' ? todayAppts.length :
-              tab === 'upcoming' ? upcomingAppts.length :
-              pastAppts.length;
-            const label =
-              tab === 'today' ? `Today (${count})` :
-              tab === 'upcoming' ? `Upcoming (${count})` :
-              `Past (${count})`;
+          {(['all', 'active', 'cancelled', 'history'] as TabKey[]).map((tab) => {
+            const count = tab === 'all' ? doctorAppointments.length
+              : tab === 'active' ? activeAppointments.length
+              : tab === 'cancelled' ? cancelledAppointments.length
+              : historyAppointments.length;
+            const label = `${tab === 'all' ? 'All' : tab === 'active' ? 'Active' : tab === 'cancelled' ? 'Cancelled' : 'History'} (${count})`;
             return (
               <TouchableOpacity
                 key={tab}
@@ -234,9 +224,10 @@ export default function DoctorAppointmentsScreen({ navigation }: Props) {
         {displayed.length === 0 && error ? null : displayed.length === 0 ? (
           <EmptyState
             title={
-              activeTab === 'today' ? 'No Appointments Today' :
-              activeTab === 'upcoming' ? 'No Upcoming Appointments' :
-              'No Past Appointments'
+              activeTab === 'all' ? 'No Appointments' :
+              activeTab === 'active' ? 'No Active Appointments' :
+              activeTab === 'cancelled' ? 'No Cancelled Appointments' :
+              'No Appointment History'
             }
             message="Appointment records will appear here."
             icon="calendar"
@@ -395,6 +386,18 @@ export default function DoctorAppointmentsScreen({ navigation }: Props) {
                         size="sm"
                         style={styles.actionBtn}
                         disabled={isActioning}
+                      />
+                    )}
+                    {appt.status === 'completed' && (
+                      <Button
+                        title="View Consultation"
+                        onPress={() => navigation.navigate('DoctorConsultation', {
+                          appointmentId: appt.id,
+                          showDocumentation: true,
+                        })}
+                        variant="secondary"
+                        size="sm"
+                        style={styles.actionBtn}
                       />
                     )}
                   </View>

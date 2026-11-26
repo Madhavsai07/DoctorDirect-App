@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { logoutUser } from '../../store/slices/authSlice';
 import { clearNotifications } from '../../store/slices/notificationSlice';
 import { colors, spacing, typography } from '../../theme';
-import { ScreenHeader, Card, Badge, Button, AppIcon } from '../../components/common';
+import { ScreenHeader, Card, Badge, Button } from '../../components/common';
 import { PatientPrescriptionHistoryModal } from '../../components/prescription';
 
 export default function PatientProfileScreen() {
@@ -32,6 +32,9 @@ export default function PatientProfileScreen() {
         </Text>
         <Text style={styles.email} numberOfLines={1} ellipsizeMode="tail">
           {user?.email}
+        </Text>
+        <Text style={styles.phone} numberOfLines={1} ellipsizeMode="tail">
+          {user?.phone?.trim() || 'Phone number not provided'}
         </Text>
         <Badge label="Patient" variant="patient" style={styles.roleBadge} />
       </Card>
@@ -143,6 +146,11 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
   },
   email: {
+    fontSize: typography.sizes.sm,
+    color: colors.text.secondary,
+    marginTop: 2,
+  },
+  phone: {
     fontSize: typography.sizes.sm,
     color: colors.text.secondary,
     marginTop: 2,

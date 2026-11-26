@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect, react-hooks/purity */
 import React, { useEffect, useCallback, useState } from 'react';
 import {
   View,

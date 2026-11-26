@@ -2,6 +2,7 @@ export type PatientTabParamList = {
   Home: undefined;
   Doctors: undefined;
   Appointments: undefined;
+  Prescriptions: undefined;
   Profile: undefined;
   Notifications: undefined;
 };
@@ -22,6 +23,7 @@ export type PatientAppointmentStackParamList = {
 export type DoctorTabParamList = {
   Dashboard: undefined;
   DoctorAppointments: undefined;
+  DoctorPrescriptions: undefined;
   DoctorAvailability: undefined;
   DoctorProfile: undefined;
   Notifications: undefined;
@@ -30,6 +32,7 @@ export type DoctorTabParamList = {
 /** Stack nested inside the Doctor Appointments tab for consultation workspace */
 export type DoctorAppointmentStackParamList = {
   DoctorAppointmentsList: undefined;
+  DoctorPrescriptionsList: undefined;
   DoctorConsultation: { appointmentId: string; showDocumentation?: boolean };
   VideoCall: { consultationId: string; appointmentId?: string; returnToDocumentation?: boolean };
 };

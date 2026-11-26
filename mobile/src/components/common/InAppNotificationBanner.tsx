@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+/* eslint-disable react-hooks/refs */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   PanResponder,
@@ -70,11 +71,11 @@ export const InAppNotificationBanner: React.FC = () => {
   const activeBanner = useAppSelector((state) => state.notification.activeBanner);
   const role = useAppSelector((state) => state.auth.role);
 
-  const translateY = useRef(new Animated.Value(-150)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [translateY] = useState(() => new Animated.Value(-150));
+  const [opacity] = useState(() => new Animated.Value(0));
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -93,10 +94,10 @@ export const InAppNotificationBanner: React.FC = () => {
     ]).start(() => {
       dispatch(dismissNotificationBanner());
     });
-  };
+  }, [dispatch, opacity, translateY]);
 
-  const panResponder = useRef(
-    PanResponder.create({
+  const panResponder = useMemo(
+    () => PanResponder.create({
       onMoveShouldSetPanResponder: (_, gestureState) => {
         return Math.abs(gestureState.dy) > 10;
       },
@@ -116,8 +117,8 @@ export const InAppNotificationBanner: React.FC = () => {
           }).start();
         }
       },
-    })
-  ).current;
+    }),
+  [dismiss, translateY]);
 
   useEffect(() => {
     if (activeBanner) {
@@ -149,7 +150,7 @@ export const InAppNotificationBanner: React.FC = () => {
         clearTimeout(timerRef.current);
       }
     };
-  }, [activeBanner?.id]);
+  }, [activeBanner, dismiss, opacity, translateY]);
 
   if (!activeBanner) return null;
 

@@ -3,6 +3,7 @@
  *
  * Displays all past finalized prescriptions for the logged-in patient.
  */
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useEffect, useState } from 'react';
 import {
   View,

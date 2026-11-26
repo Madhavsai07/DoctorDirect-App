@@ -9,6 +9,7 @@ import { AppIcon } from '../components/common';
 // Doctor Screens
 import DoctorDashboardScreen from '../screens/doctor/DoctorDashboardScreen';
 import DoctorAppointmentsScreen from '../screens/doctor/DoctorAppointmentsScreen';
+import DoctorPrescriptionsScreen from '../screens/doctor/DoctorPrescriptionsScreen';
 import DoctorConsultationScreen from '../screens/doctor/DoctorConsultationScreen';
 import VideoCallScreen from '../screens/consultation/VideoCallScreen';
 import DoctorAvailabilityScreen from '../screens/doctor/DoctorAvailabilityScreen';
@@ -20,6 +21,7 @@ import { loadUnreadNotificationCount } from '../store/slices/notificationSlice';
 
 const Tab = createBottomTabNavigator<DoctorTabParamList>();
 const AppointmentStack = createNativeStackNavigator<DoctorAppointmentStackParamList>();
+const PrescriptionStack = createNativeStackNavigator<DoctorAppointmentStackParamList>();
 
 function DoctorAppointmentsStackNavigator() {
   return (
@@ -34,6 +36,16 @@ function DoctorAppointmentsStackNavigator() {
       />
       <AppointmentStack.Screen name="VideoCall" component={VideoCallScreen} />
     </AppointmentStack.Navigator>
+  );
+}
+
+function DoctorPrescriptionsStackNavigator() {
+  return (
+    <PrescriptionStack.Navigator screenOptions={{ headerShown: false }}>
+      <PrescriptionStack.Screen name="DoctorPrescriptionsList" component={DoctorPrescriptionsScreen} />
+      <PrescriptionStack.Screen name="DoctorConsultation" component={DoctorConsultationScreen} />
+      <PrescriptionStack.Screen name="VideoCall" component={VideoCallScreen} />
+    </PrescriptionStack.Navigator>
   );
 }
 
@@ -79,6 +91,14 @@ export default function DoctorNavigator() {
         options={{
           tabBarLabel: 'Queue',
           tabBarIcon: ({ color }) => <AppIcon name="calendar" color={color} size={20} />,
+        }}
+      />
+      <Tab.Screen
+        name="DoctorPrescriptions"
+        component={DoctorPrescriptionsStackNavigator}
+        options={{
+          tabBarLabel: 'Prescriptions',
+          tabBarIcon: ({ color }) => <AppIcon name="medical" color={color} size={20} />,
         }}
       />
       <Tab.Screen

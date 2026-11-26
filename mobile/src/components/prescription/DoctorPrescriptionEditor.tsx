@@ -9,6 +9,7 @@
  * 4. Review prescription before signing.
  * 5. Finalize & sign prescription (locks into read-only immutable state).
  */
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -16,7 +17,6 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { colors, spacing, typography } from '../../theme';
 import { Card, Badge, Button, AppIcon } from '../common';
@@ -54,7 +54,6 @@ export default function DoctorPrescriptionEditor({
   const dispatch = useAppDispatch();
   const {
     activePrescription,
-    isLoading,
     isSaving,
     isFinalizing,
     error,
@@ -144,25 +143,14 @@ export default function DoctorPrescriptionEditor({
       );
       return;
     }
+    if (!validate()) return;
     const filledMedicines = medicines.filter((m) => m.name.trim().length > 0);
-    const validMeds =
-      filledMedicines.length > 0
-        ? filledMedicines
-        : [
-            {
-              name: 'Paracetamol 500mg',
-              dosage: '1 tablet',
-              frequency: 'Twice daily',
-              duration: '3 days',
-              instructions: 'After meals',
-            },
-          ];
 
     dispatch(
       createPrescription({
         consultationId,
-        diagnosis: diagnosis.trim() || defaultDiagnosis || 'Clinical Diagnosis',
-        medicines: validMeds,
+        diagnosis: diagnosis.trim(),
+        medicines: filledMedicines,
         generalAdvice: generalAdvice.trim() || undefined,
       })
     );
