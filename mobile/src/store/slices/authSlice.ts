@@ -98,6 +98,18 @@ export const authSlice = createSlice({
       state.isInitialized = true;
       state.error = null;
     },
+    updateCurrentUserProfile(
+      state,
+      action: PayloadAction<Pick<AuthBundle['user'], 'firstName' | 'lastName'> & { phone: string | null }>
+    ) {
+      if (state.user) {
+        state.user = {
+          ...state.user,
+          ...action.payload,
+          phone: action.payload.phone ?? undefined,
+        };
+      }
+    },
     clearError(state) {
       state.error = null;
     },
@@ -202,5 +214,10 @@ export const authSlice = createSlice({
   },
 });
 
-export const { sessionEnded, setAuthBundle, clearError } = authSlice.actions;
+export const {
+  sessionEnded,
+  setAuthBundle,
+  updateCurrentUserProfile,
+  clearError,
+} = authSlice.actions;
 export default authSlice.reducer;

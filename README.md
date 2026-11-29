@@ -153,6 +153,8 @@ Base URL: `/api/v1`
 
 Protected requests use a Supabase access token. Application roles and doctor verification status are read from PostgreSQL; a caller cannot select a role by changing a client-side value.
 
+Patients and doctors can update their own profiles with `PATCH /patient/me` and `PATCH /doctor/me`. Doctor license and verification fields remain read-only and cannot be changed through the profile endpoint.
+
 ## Validation
 
 Run the relevant checks from each package directory:

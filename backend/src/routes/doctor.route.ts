@@ -2,6 +2,11 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { requireAuth, requireRole, requireApprovedDoctor } from '../middleware/auth.middleware';
 import { userRepository } from '../repositories/user.repository';
 import { doctorService } from '../services/doctor.service';
+import {
+  validateProfileName,
+  validateProfilePhone,
+  validateProfileText,
+} from '../utils/profile-validation';
 
 const doctorRouter = Router();
 
@@ -58,9 +63,63 @@ doctorRouter.get(
           role: user.role,
           firstName: user.first_name,
           lastName: user.last_name,
+          phone: user.phone,
         },
         profile: baseProfile,
         doctorProfile,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+doctorRouter.patch(
+  '/me',
+  requireAuth,
+  requireRole('doctor'),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const rawExperience = body.experienceYears;
+      const experienceYears = Number(rawExperience);
+      if (
+        rawExperience === undefined || rawExperience === null || rawExperience === '' ||
+        !Number.isInteger(experienceYears) || experienceYears < 0 || experienceYears > 70
+      ) {
+        throw Object.assign(new Error('Years of experience must be a whole number from 0 to 70.'), { status: 422 });
+      }
+
+      const rawFee = body.consultationFee;
+      const consultationFee = Number(rawFee);
+      if (
+        rawFee === undefined || rawFee === null || rawFee === '' ||
+        !Number.isFinite(consultationFee) || consultationFee < 0 || consultationFee > 100000
+      ) {
+        throw Object.assign(new Error('Consultation fee must be a valid amount from 0 to 100000.'), { status: 422 });
+      }
+
+      const updated = await userRepository.updateDoctorProfile(req.user!.id, {
+        firstName: validateProfileName(body.firstName, 'First name'),
+        lastName: validateProfileName(body.lastName, 'Last name'),
+        phone: validateProfilePhone(body.phone, 'Phone number'),
+        specializationName: validateProfileText(body.specializationName, 'Specialization', 100, true)!,
+        experienceYears,
+        consultationFee,
+        qualification: validateProfileText(body.qualification, 'Qualification', 255, true)!,
+        bio: validateProfileText(body.bio, 'Biography', 4000),
+      });
+
+      res.json({
+        user: {
+          id: updated.user.id,
+          email: updated.user.email,
+          role: updated.user.role,
+          firstName: updated.user.first_name,
+          lastName: updated.user.last_name,
+          phone: updated.user.phone,
+        },
+        doctorProfile: updated.profile,
       });
     } catch (err) {
       next(err);

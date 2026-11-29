@@ -22,6 +22,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   startOrGetConsultation,
+  loadConsultationByAppointment,
   saveConsultationDraft,
   completeConsultation,
   clearConsultationError,
@@ -56,8 +57,10 @@ export default function DoctorConsultationScreen({ route, navigation }: Props) {
   const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
-    dispatch(startOrGetConsultation(appointmentId));
-  }, [dispatch, appointmentId]);
+    dispatch(showDocumentation
+      ? loadConsultationByAppointment(appointmentId)
+      : startOrGetConsultation(appointmentId));
+  }, [dispatch, appointmentId, showDocumentation]);
 
   // Sync form inputs when consultation loads
   useEffect(() => {
@@ -126,7 +129,9 @@ export default function DoctorConsultationScreen({ route, navigation }: Props) {
       <View style={styles.errorContainer}>
         <ErrorView
           message={error}
-          onRetry={() => dispatch(startOrGetConsultation(appointmentId))}
+          onRetry={() => dispatch(showDocumentation
+            ? loadConsultationByAppointment(appointmentId)
+            : startOrGetConsultation(appointmentId))}
         />
         <Button
           title="Back to Appointments"
