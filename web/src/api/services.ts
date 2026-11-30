@@ -94,6 +94,10 @@ export const api = {
   async registerDoctor(body: Record<string, unknown>) {
     return apiClient.post('/auth/register/doctor', body)
   },
+  async demoDoctorCredentials() {
+    const { data } = await apiClient.post<{ email: string; password: string }>('/auth/demo/doctor')
+    return data
+  },
   async specializations() {
     const { data } = await apiClient.get<{ specializations: Array<{ id: string; name: string }> }>(
       '/doctor/specializations',

@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { requireAuth, requireSupabaseAuth } from '../middleware/auth.middleware';
 import { userRepository } from '../repositories/user.repository';
+import { provisionDemoDoctor } from '../services/demo-account.service';
 
 const authRouter = Router();
 
@@ -237,6 +238,19 @@ authRouter.post('/register/doctor', requireSupabaseAuth, async (req: Request, re
       idCardUrl,
     });
     res.status(201).json({ user });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Returns sign-in credentials for the shared demo doctor account, creating or repairing it first.
+ * The account is a real, admin-approved doctor, so no ID card upload or verification is needed.
+ */
+authRouter.post('/demo/doctor', async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const credentials = await provisionDemoDoctor();
+    res.json(credentials);
   } catch (error) {
     next(error);
   }

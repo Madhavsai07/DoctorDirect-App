@@ -5,6 +5,7 @@ import { appointmentService } from './services/appointment.service';
 import http from 'http';
 import { createSignalingServer } from './signaling';
 import { notificationSocketServer } from './notifications-socket';
+import { provisionDemoDoctor } from './services/demo-account.service';
 
 /**
  * DoctorDirect — Backend Server Entry Point
@@ -45,4 +46,12 @@ server.listen(config.port, () => {
   };
   expireOverdueAppointments();
   setInterval(expireOverdueAppointments, 60 * 1000).unref();
+
+  // Create the demo doctor up front so patients and admins see it in doctor
+  // lists before anyone has signed in with the demo credentials.
+  if (config.demoDoctor.enabled) {
+    provisionDemoDoctor()
+      .then(({ email }) => console.log(`[Demo] Demo doctor account ready (${email})`))
+      .catch((err) => console.error('[Demo] Unable to provision demo doctor account:', err));
+  }
 });

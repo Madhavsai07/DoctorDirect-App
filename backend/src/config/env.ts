@@ -17,6 +17,9 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const trustProxy = process.env.TRUST_PROXY === 'true';
+const demoDoctorEnabled = process.env.DEMO_DOCTOR_ENABLED !== 'false';
+const demoDoctorEmail = process.env.DEMO_DOCTOR_EMAIL?.trim() || 'demo.doctor@doctordirect.app';
+const demoDoctorPassword = process.env.DEMO_DOCTOR_PASSWORD || 'DemoDoctor@123';
 const webrtcTurnCredentialTtlSeconds = Number(process.env.WEBRTC_TURN_CREDENTIAL_TTL_SECONDS ?? '3600');
 const configuredCorsOrigins = (
   process.env.CORS_ORIGINS ??
@@ -70,6 +73,10 @@ function isValidTurnUrl(url: string): boolean {
 
 if (webrtcTurnUrls.some(url => !isValidTurnUrl(url))) {
   throw new Error('WEBRTC_TURN_URLS must contain valid TURN or TURNS URLs with optional UDP/TCP transport and no embedded credentials.');
+}
+
+if (demoDoctorEnabled && demoDoctorPassword.length < 8) {
+  throw new Error('DEMO_DOCTOR_PASSWORD must be at least 8 characters.');
 }
 
 if (configuredTurnAuthMode && configuredTurnAuthMode !== 'static' && configuredTurnAuthMode !== 'rest') {
@@ -154,6 +161,12 @@ const config = {
   webrtcTurnSharedSecret,
   webrtcTurnCredentialTtlSeconds,
 
+  // Shared demo doctor account offered on the sign-up screens.
+  demoDoctor: {
+    enabled: demoDoctorEnabled,
+    email: demoDoctorEmail,
+    password: demoDoctorPassword,
+  },
 } as const;
 
 export default config;

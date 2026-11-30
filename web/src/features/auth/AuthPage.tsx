@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Activity, ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck, UploadCloud } from 'lucide-react'
+import { Activity, ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck, Sparkles, UploadCloud } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { api } from '@/api/services'
 import { supabase } from '@/auth/supabaseClient'
-import { signIn, signUp, updatePassword, requestPasswordReset } from '@/features/auth/authService'
+import { signIn, signInAsDemoDoctor, signUp, updatePassword, requestPasswordReset } from '@/features/auth/authService'
 import { clearAuth, setAuthUser } from '@/store/slices/authSlice'
 import { ErrorDisplay } from '@/components/feedback/ErrorDisplay'
 
@@ -145,6 +145,22 @@ export function AuthPage({ title }: { title: string }) {
     }
   })
 
+  const onDemoDoctorLogin = async () => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const user = await signInAsDemoDoctor()
+      dispatch(setAuthUser(user))
+      navigate(`/${user.role}/dashboard`, { replace: true })
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Unable to open the demo doctor account.')
+      dispatch(clearAuth())
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (authenticatedUser) return <Navigate to={`/${authenticatedUser.role}/dashboard`} replace />
 
   const isRegister = mode === 'register'
@@ -269,6 +285,19 @@ export function AuthPage({ title }: { title: string }) {
             <p className="auth-switch">Already have an account? <button type="button" onClick={() => { setMode('login'); setError('') }}>Sign in</button></p>
           ) : (
             <Link className="auth-back" to="/login" onClick={() => setMode('login')}><ArrowLeft size={15} /> Back to sign in</Link>
+          )}
+          {isRegister && role === 'doctor' && (
+            <div className="auth-demo">
+              <div className="auth-demo__head">
+                <Sparkles size={16} />
+                <strong>Just exploring? Use the demo doctor account</strong>
+              </div>
+              <p>Skip the ID upload and verification. The demo account is fully approved and has access to every doctor feature.</p>
+              <button type="button" className="auth-demo__button" disabled={busy} onClick={() => void onDemoDoctorLogin()}>
+                {busy ? 'Please wait…' : 'Continue with demo credentials'}
+                {!busy && <ArrowRight size={16} />}
+              </button>
+            </div>
           )}
           <p className="auth-legal">By continuing, you agree to DoctorDirect’s Terms of Service and Privacy Policy.</p>
         </section>

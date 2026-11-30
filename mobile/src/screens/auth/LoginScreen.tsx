@@ -3,6 +3,7 @@ import { StyleSheet, ScrollView, Alert, Text, View, TouchableOpacity, Image } fr
 import * as ImagePicker from 'expo-image-picker';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { loginUser, registerUser } from '../../store/slices/authSlice';
+import { authService } from '../../services/auth';
 import { DoctorRegistration, PatientRegistration, RegistrationPayload } from '../../types/auth';
 import { colors, spacing, typography } from '../../theme';
 import {
@@ -51,6 +52,8 @@ export default function LoginScreen() {
   const [idCardUri, setIdCardUri] = useState<string | null>(null);
   const [idCardMimeType, setIdCardMimeType] = useState<'image/jpeg' | 'image/png' | null>(null);
   const [idCardError, setIdCardError] = useState<string | null>(null);
+
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   // Field error state
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -174,6 +177,21 @@ export default function LoginScreen() {
       }
     } catch {
       // The Redux auth error is rendered in ErrorView
+    }
+  };
+
+  const handleDemoDoctorLogin = async () => {
+    setIsDemoLoading(true);
+    try {
+      const credentials = await authService.getDemoDoctorCredentials();
+      await dispatch(loginUser(credentials)).unwrap();
+    } catch (error) {
+      if (typeof error !== 'string') {
+        Alert.alert('Demo Unavailable', authService.mapError(error));
+      }
+      // String errors come from loginUser and are rendered in ErrorView
+    } finally {
+      setIsDemoLoading(false);
     }
   };
 
@@ -465,6 +483,23 @@ export default function LoginScreen() {
           size="md"
           style={styles.secondaryButton}
         />
+
+        {isRegistering && role === 'doctor' && (
+          <View style={styles.demoBox}>
+            <Text style={styles.demoTitle}>Just exploring? Use demo credentials</Text>
+            <Text style={styles.demoText}>
+              Skip the ID upload and verification. The demo doctor account is fully approved and has access to every doctor feature.
+            </Text>
+            <Button
+              title="Continue with Demo Doctor"
+              onPress={handleDemoDoctorLogin}
+              variant="outline"
+              size="md"
+              isLoading={isDemoLoading}
+              disabled={isLoading || isDemoLoading}
+            />
+          </View>
+        )}
       </Card>
     </ScrollView>
   );
@@ -482,6 +517,25 @@ const styles = StyleSheet.create({
   },
   formCard: {
     marginBottom: spacing.xl,
+  },
+  demoBox: {
+    marginTop: spacing.lg,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.primary,
+    borderRadius: 12,
+  },
+  demoTitle: {
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.semiBold,
+    color: colors.text.primary,
+    marginBottom: spacing.xs,
+  },
+  demoText: {
+    fontSize: typography.sizes.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.md,
   },
   passwordField: {
     position: 'relative',

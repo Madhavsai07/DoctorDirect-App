@@ -185,6 +185,12 @@ export const authService = {
 		return activateSession(data.session);
 	},
 
+	/** Fetches sign-in credentials for the shared, pre-approved demo doctor account. */
+	async getDemoDoctorCredentials(): Promise<LoginCredentials> {
+		const { data } = await apiClient.post<LoginCredentials>('/auth/demo/doctor');
+		return { email: data.email, password: data.password };
+	},
+
 	async signUp(registration: RegistrationPayload, credentials: LoginCredentials): Promise<{ bundle: AuthBundle | null; confirmationRequired: boolean }> {
 		const email = credentials.email.trim();
 		if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email address.');

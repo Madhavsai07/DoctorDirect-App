@@ -88,6 +88,12 @@ export async function signIn(email: string, password: string, confirmationFile?:
   return activateSession(data.session, confirmationFile)
 }
 
+/** Signs in to the shared, pre-approved demo doctor account (no ID upload required). */
+export async function signInAsDemoDoctor(): Promise<AuthUser> {
+  const credentials = await api.demoDoctorCredentials()
+  return signIn(credentials.email, credentials.password)
+}
+
 export async function signUp(
   role: 'patient' | 'doctor',
   fields: Record<string, unknown>,
