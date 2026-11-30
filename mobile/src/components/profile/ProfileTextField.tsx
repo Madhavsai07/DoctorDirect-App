@@ -1,5 +1,10 @@
 import React from 'react';
-import { Text, TextInput, TextInputProps, View, StyleSheet } from 'react-native';
+import {
+  TextInputProps,
+  View,
+  StyleSheet,
+} from 'react-native';
+import { Text, TextInput } from '../common/AppText';
 import { colors, spacing, typography } from '../../theme';
 
 interface Props {

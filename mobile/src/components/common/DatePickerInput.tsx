@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Modal,
@@ -9,6 +8,7 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { Text } from './AppText';
 import { colors, typography, spacing } from '../../theme';
 import { AppIcon } from './AppIcon';
 import { Button } from './Button';

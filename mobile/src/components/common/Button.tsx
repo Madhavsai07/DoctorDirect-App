@@ -1,12 +1,12 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  Text,
   StyleSheet,
   ActivityIndicator,
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { Text } from './AppText';
 import { colors, typography, spacing } from '../../theme';
 
 export interface ButtonProps {
@@ -86,13 +86,19 @@ const styles = StyleSheet.create({
   secondary: {
     backgroundColor: colors.secondary,
   },
+  // Outline and ghost buttons must not use Android elevation: on a transparent
+  // background, many devices render the shadow as a solid grey box.
   outline: {
-    backgroundColor: 'transparent',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.primary,
+    elevation: 0,
+    shadowOpacity: 0,
   },
   ghost: {
     backgroundColor: 'transparent',
+    elevation: 0,
+    shadowOpacity: 0,
   },
   danger: {
     backgroundColor: colors.status.error,

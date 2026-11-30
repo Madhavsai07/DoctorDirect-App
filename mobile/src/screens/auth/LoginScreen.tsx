@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
-import { StyleSheet, ScrollView, Alert, Text, View, TouchableOpacity, Image } from 'react-native';
+import {
+  StyleSheet,
+  ScrollView,
+  Alert,
+  View,
+  TouchableOpacity,
+  Image,
+} from 'react-native';
+import { Text } from '../../components/common/AppText';
 import * as ImagePicker from 'expo-image-picker';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { loginUser, registerUser } from '../../store/slices/authSlice';
 import { authService } from '../../services/auth';
+import { showAlert } from '../../utils/alert';
 import { DoctorRegistration, PatientRegistration, RegistrationPayload } from '../../types/auth';
 import { colors, spacing, typography } from '../../theme';
 import {
@@ -54,6 +63,7 @@ export default function LoginScreen() {
   const [idCardError, setIdCardError] = useState<string | null>(null);
 
   const [isDemoLoading, setIsDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
 
   // Field error state
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -182,14 +192,15 @@ export default function LoginScreen() {
 
   const handleDemoDoctorLogin = async () => {
     setIsDemoLoading(true);
+    setDemoError(null);
     try {
       const credentials = await authService.getDemoDoctorCredentials();
       await dispatch(loginUser(credentials)).unwrap();
     } catch (error) {
-      if (typeof error !== 'string') {
-        Alert.alert('Demo Unavailable', authService.mapError(error));
-      }
-      // String errors come from loginUser and are rendered in ErrorView
+      // loginUser rejects with a ready-to-show string; anything else is a request error.
+      const message = typeof error === 'string' ? error : authService.mapError(error);
+      setDemoError(message);
+      showAlert('Demo Unavailable', message);
     } finally {
       setIsDemoLoading(false);
     }
@@ -498,6 +509,10 @@ export default function LoginScreen() {
               isLoading={isDemoLoading}
               disabled={isLoading || isDemoLoading}
             />
+            {isDemoLoading && (
+              <Text style={styles.demoText}>Connecting to the server… this can take up to a minute the first time.</Text>
+            )}
+            {demoError && <Text style={styles.idCardErrorText}>{demoError}</Text>}
           </View>
         )}
       </Card>
@@ -536,6 +551,7 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.sm,
     color: colors.text.secondary,
     marginBottom: spacing.md,
+    marginTop: spacing.sm,
   },
   passwordField: {
     position: 'relative',

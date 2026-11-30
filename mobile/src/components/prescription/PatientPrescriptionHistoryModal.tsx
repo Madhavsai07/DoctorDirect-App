@@ -7,12 +7,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   Modal,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
+import { Text } from '../common/AppText';
 import { colors, spacing, typography } from '../../theme';
 import { Card, Badge, AppIcon, LoadingIndicator } from '../common';
 import { useAppDispatch, useAppSelector } from '../../hooks';

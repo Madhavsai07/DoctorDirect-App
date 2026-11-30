@@ -5,7 +5,11 @@
  * Strictly read-only, shows doctor credentials, diagnosis, medicines, and advice.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+} from 'react-native';
+import { Text } from '../common/AppText';
 import { colors, spacing, typography } from '../../theme';
 import { Card, Badge, AppIcon, LoadingIndicator, Button, ErrorView } from '../common';
 import { useAppDispatch, useAppSelector } from '../../hooks';

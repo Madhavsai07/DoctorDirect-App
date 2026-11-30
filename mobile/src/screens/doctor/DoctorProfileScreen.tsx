@@ -1,6 +1,12 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Text, ActivityIndicator } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
+import { Text } from '../../components/common/AppText';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { logoutUser, updateCurrentUserProfile } from '../../store/slices/authSlice';
 import { clearNotifications } from '../../store/slices/notificationSlice';

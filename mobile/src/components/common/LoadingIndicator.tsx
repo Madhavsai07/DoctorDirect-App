@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, ViewStyle } from 'react-native';
+import {
+  View,
+  ActivityIndicator,
+  StyleSheet,
+  ViewStyle,
+} from 'react-native';
+import { Text } from './AppText';
 import { colors, typography, spacing } from '../../theme';
 
 export interface LoadingIndicatorProps {

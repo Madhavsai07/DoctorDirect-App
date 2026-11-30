@@ -116,7 +116,8 @@ async function provisionPendingProfile(userId: string): Promise<void> {
 async function fetchApplicationUser(user: User): Promise<AuthBundle> {
 	try {
 		await provisionPendingProfile(user.id);
-		const response = await apiClient.get('/auth/me');
+		// The hosted backend may need up to a minute to wake up after being idle.
+		const response = await apiClient.get('/auth/me', { timeout: 60_000 });
 		const rawUser = response.data.user as Record<string, unknown>;
 		const profile = (response.data.profile ?? null) as Record<string, unknown> | null;
 		return { identity: identityFromUser(user), user: mapApplicationUser(rawUser, profile) };
@@ -137,6 +138,27 @@ async function savePendingProfile(userId: string, registration: RegistrationPayl
 
 async function activateSession(session: Session): Promise<AuthBundle> {
 	return fetchApplicationUser(session.user);
+}
+
+function isNetworkError(error: unknown): boolean {
+	const candidate = error as { isAxiosError?: boolean; response?: unknown };
+	return Boolean(candidate?.isAxiosError) && !candidate.response;
+}
+
+/**
+ * Restoring a saved session must survive a slow or briefly unreachable server
+ * (for example while the hosted backend wakes up). Network failures are retried
+ * instead of sending the user back to the sign-in screen.
+ */
+async function activateSessionWithRetry(session: Session, attempts = 3): Promise<AuthBundle> {
+	for (let attempt = 1; ; attempt += 1) {
+		try {
+			return await activateSession(session);
+		} catch (error) {
+			if (attempt >= attempts || !isNetworkError(error)) throw error;
+			await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+		}
+	}
 }
 
 async function refreshAccessToken(): Promise<string | null> {
@@ -165,7 +187,7 @@ export const authService = {
 		if (error) throw error;
 		if (!data.session) return null;
 		try {
-			return await activateSession(data.session);
+			return await activateSessionWithRetry(data.session);
 		} catch (activationError) {
 			const { data: refreshedSession, error: sessionError } = await requireSupabase().auth.getSession();
 			if (sessionError) throw sessionError;
@@ -187,7 +209,8 @@ export const authService = {
 
 	/** Fetches sign-in credentials for the shared, pre-approved demo doctor account. */
 	async getDemoDoctorCredentials(): Promise<LoginCredentials> {
-		const { data } = await apiClient.post<LoginCredentials>('/auth/demo/doctor');
+		// Allow extra time: the hosted backend may need to wake up before it can respond.
+		const { data } = await apiClient.post<LoginCredentials>('/auth/demo/doctor', undefined, { timeout: 90_000 });
 		return { email: data.email, password: data.password };
 	},
 

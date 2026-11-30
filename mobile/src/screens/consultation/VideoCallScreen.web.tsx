@@ -1,6 +1,11 @@
 /* eslint-disable react-hooks/refs */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Text } from '../../components/common/AppText';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PatientAppointmentStackParamList, DoctorAppointmentStackParamList } from '../../navigation/types';
 import { authService } from '../../services/auth';

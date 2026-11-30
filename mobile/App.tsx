@@ -1,7 +1,14 @@
 import React, { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { Provider } from 'react-redux';
-import { NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer, Theme } from '@react-navigation/native';
+import { useFonts } from 'expo-font';
+// Import each weight from its own entry so only these five font files are bundled.
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { store } from './src/store';
@@ -17,6 +24,18 @@ import { realtimeNotificationManager } from './src/services/notifications/realti
 import { navigationRef } from './src/navigation/navigationRef';
 import { InAppNotificationBanner } from './src/components/common';
 import RootNavigator from './src/navigation/RootNavigator';
+
+// Use the bundled Inter font for navigation headers and tab labels too, so a
+// phone's custom system font theme cannot change the app's look.
+const navigationTheme: Theme = {
+  ...DefaultTheme,
+  fonts: {
+    regular: { fontFamily: 'Inter_400Regular', fontWeight: 'normal' },
+    medium: { fontFamily: 'Inter_500Medium', fontWeight: 'normal' },
+    bold: { fontFamily: 'Inter_700Bold', fontWeight: 'normal' },
+    heavy: { fontFamily: 'Inter_800ExtraBold', fontWeight: 'normal' },
+  },
+};
 
 function AppContent() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
@@ -35,7 +54,7 @@ function AppContent() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer ref={navigationRef}>
+      <NavigationContainer ref={navigationRef} theme={navigationTheme}>
         <RootNavigator />
         <InAppNotificationBanner />
         <StatusBar style="auto" />
@@ -54,6 +73,16 @@ function AppContent() {
  * 4. Real-time in-app notification pop-down banner & sync manager
  */
 export default function App() {
+  // Fonts are also embedded at build time by the expo-font config plugin; this keeps
+  // Expo Go and web working and is near-instant in a native build.
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+  });
+
   useEffect(() => {
     store.dispatch(initializeAuth());
     const appStateSubscription = AppState.addEventListener('change', (state) => {
@@ -77,6 +106,8 @@ export default function App() {
       authSubscription?.data.subscription.unsubscribe();
     };
   }, []);
+
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <Provider store={store}>

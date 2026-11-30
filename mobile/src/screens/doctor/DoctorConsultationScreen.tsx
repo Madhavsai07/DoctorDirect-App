@@ -4,10 +4,9 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
 } from 'react-native';
+import { Text, TextInput } from '../../components/common/AppText';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { DoctorAppointmentStackParamList } from '../../navigation/types';
 import { colors, spacing, typography } from '../../theme';

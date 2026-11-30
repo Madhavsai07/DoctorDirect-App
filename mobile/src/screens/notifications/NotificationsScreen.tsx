@@ -1,5 +1,11 @@
 import React, { useCallback } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { Text } from '../../components/common/AppText';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { loadNotifications, loadUnreadNotificationCount, markAllNotificationsRead, markNotificationRead } from '../../store/slices/notificationSlice';

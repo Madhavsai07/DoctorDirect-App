@@ -3,11 +3,11 @@ import {
   View,
   StyleSheet,
   FlatList,
-  Text,
   TouchableOpacity,
   RefreshControl,
   ScrollView,
 } from 'react-native';
+import { Text } from '../../components/common/AppText';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { PatientDoctorStackParamList } from '../../navigation/types';

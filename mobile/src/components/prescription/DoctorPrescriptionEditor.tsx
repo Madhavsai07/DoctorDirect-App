@@ -13,11 +13,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { Text, TextInput } from '../common/AppText';
 import { colors, spacing, typography } from '../../theme';
 import { Card, Badge, Button, AppIcon } from '../common';
 import { useAppDispatch, useAppSelector } from '../../hooks';

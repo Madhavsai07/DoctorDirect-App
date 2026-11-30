@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Text } from '../../components/common/AppText';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { loadPatientPrescriptions } from '../../store/slices/prescriptionSlice';
 import type { Prescription } from '../../types/prescription';

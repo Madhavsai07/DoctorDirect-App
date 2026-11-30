@@ -4,13 +4,13 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Text,
   TouchableOpacity,
   Modal,
   RefreshControl,
   NativeScrollEvent,
   NativeSyntheticEvent,
 } from 'react-native';
+import { Text } from '../../components/common/AppText';
 import { colors, spacing, typography } from '../../theme';
 import { showAlert } from '../../utils/alert';
 import {

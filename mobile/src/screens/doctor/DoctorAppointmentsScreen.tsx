@@ -3,12 +3,11 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Text,
   TouchableOpacity,
   RefreshControl,
   Modal,
-  TextInput,
 } from 'react-native';
+import { Text, TextInput } from '../../components/common/AppText';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { DoctorAppointmentStackParamList } from '../../navigation/types';

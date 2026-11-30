@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   StyleSheet,
   TextInputProps,
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { colors, typography, spacing } from '../../theme';
 
 export interface InputProps extends TextInputProps {

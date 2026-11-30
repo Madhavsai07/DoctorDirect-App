@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, PermissionsAndroid, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  PermissionsAndroid,
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Text } from '../../components/common/AppText';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PatientAppointmentStackParamList, DoctorAppointmentStackParamList } from '../../navigation/types';
 import { authService } from '../../services/auth';
