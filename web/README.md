@@ -1,6 +1,14 @@
 # DoctorDirect Web
 
-Independent React + TypeScript web application alongside the existing Expo mobile app. It uses Supabase Auth for browser sessions and the existing Express API for account, scheduling, consultation, prescription, notification, and doctor-verification operations.
+Independent React + TypeScript web application alongside the existing Expo mobile app. It uses Supabase Auth for browser sessions and the existing Express API for account, scheduling, consultation, prescription, notification, and doctor-verification operations. The browser and mobile clients share the same backend authorization and business rules.
+
+## Implemented browser experience
+
+- **Patients:** register and sign in, manage their profile, find approved doctors, book/cancel/reschedule appointments, join an active consultation, review consultation records, view and download prescriptions, and read notifications.
+- **Doctors:** register with an ID-card upload, view verification status, manage their profile and availability, confirm or cancel appointments, conduct consultations, and create or manage prescriptions.
+- **Administrators:** review doctor verification requests and ID cards, approve or reject doctors, and browse doctor records.
+
+Routes are role protected after the browser session is validated against `/auth/me`. An unapproved doctor may access only the verification-status flow; the API remains authoritative for every protected operation. The interface is responsive for desktop and smaller browser viewports, and route-level pages are loaded on demand.
 
 ## Stack
 
@@ -65,7 +73,7 @@ The authentication screens use Supabase password sign-in, registration, recovery
 
 The API client attaches the current Supabase access token and normalizes network failures, HTTP 401, and HTTP 403 responses. There is no clinical-data persistence, offline storage, or IndexedDB.
 
-Existing API limitations remain: profile editing, admin user management, aggregate dashboard statistics, and a complete admin appointment overview are not provided by the backend. The web app does not simulate these capabilities.
+Existing API limitations remain: admin user management, aggregate dashboard statistics, and a complete admin appointment overview are not provided by the backend. The web app does not simulate these capabilities.
 
 Patient and approved-doctor appointment workflows include a browser video-call dialog for consultations whose backend status is `in_progress`. The dialog obtains ICE servers from the existing authenticated consultation endpoint and uses the existing authenticated WebSocket signaling protocol. Ending a call only leaves signaling and closes local media; it does not complete the consultation or alter clinical documentation.
 
