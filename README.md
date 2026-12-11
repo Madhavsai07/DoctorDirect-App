@@ -17,6 +17,17 @@ The repository contains the patient, doctor, and admin flows for account provisi
 - Administrators can search/review doctors, view uploaded ID cards, approve/reject doctors, and receive notifications.
 - Deleting a user cascades to the account-owned data defined by the migrations. This is destructive and should only be used when permanent deletion is intended.
 
+### Web version
+
+The `web/` directory contains the browser version of DoctorDirect. It is a React, TypeScript, and Vite application that uses Supabase for browser authentication and the existing Express API for all application data and authorization. It can run alongside the Expo mobile client; both clients use the same backend workflows and account roles.
+
+- Patients can search approved doctors, select an available slot, book, cancel, or reschedule appointments, view consultation and prescription history, download prescription PDFs, edit their profile, and receive in-app notifications.
+- Approved doctors can manage their profile, availability, appointments, consultations, and prescriptions. Doctors who have not yet been approved are directed to the verification status screen.
+- Administrators can review doctor records and ID cards, approve or reject verification requests, and view the available doctor list.
+- The browser client supports video-call signaling for active consultations. Calls require the backend WebRTC and TURN configuration described below; ending a call does not complete the consultation.
+
+For local setup, environment variables, production deployment requirements, and web-specific checks, see the [web application guide](./web/README.md).
+
 ### Not currently implemented
 
 The Expo mobile client and separate React + Vite web application include WebRTC call flows for active consultations. Real cross-platform calls, production TURN relay, and physical-device network recovery have not been verified. Audio transcription, AI-generated clinical notes, and offline synchronization are not implemented. Ending a call does not complete the consultation; consultation records and doctor-authored prescriptions remain separate workflows.
