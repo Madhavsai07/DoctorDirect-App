@@ -184,5 +184,6 @@ The scheduling test uses the configured PostgreSQL database and removes the temp
 
 ## Documentation
 
+- [Web application setup, workflows, deployment, and security](./web/README.md)
 - [Database setup, migrations, and scheduling schema](./database/README.md)
 - [Project documentation index](./docs/README.md)
